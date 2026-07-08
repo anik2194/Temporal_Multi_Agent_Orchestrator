@@ -1,0 +1,25 @@
+[tool.poetry]
+name = "multi-agent-temporal"
+version = "0.1.0"
+description = "Durable multi-agent orchestrator built on Temporal"
+authors = ["Your Name <you@example.com>"]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.95.2"
+uvicorn = {extras = ["standard"], version = "^0.22.0"}
+pydantic = "^2.6.2"
+temporalio = "^1.28.0"
+python-dotenv = "^1.0.0"
+docker = "^6.1.3"
+httpx = "^0.24.1"
+structlog = "^23.3.0"
+pytest = {extras=["asyncio"], version = "^8.2.0"}
+pytest-asyncio = "^0.22.0"
+
+[tool.poetry.dev-dependencies]
+pytest-mock = "^3.11.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
