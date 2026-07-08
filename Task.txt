@@ -1,0 +1,15 @@
+Task: Build a small service that executes a multi-agent system as a durable, retryable, and resumable Temporal workflow. The untrusted execution step must run within an isolated Firecracker microVM (or a gVisor/container sandbox if Firecracker is impractical locally) with no host network access.
+
+
+
+Requirements:
+
+Expose a minimal API to initiate a run and stream its status.
+
+Emit structured traces (Langfuse-style) for each workflow step.
+
+Include a README explaining your isolation model, retry/timeout strategy, and your approach to hardening the system for multi-tenant production.
+
+
+
+Please provide a link to your Git repository once finished.

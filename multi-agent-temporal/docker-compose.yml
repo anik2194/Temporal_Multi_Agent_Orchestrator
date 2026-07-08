@@ -1,0 +1,70 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_DB: temporal
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U temporal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  temporal:
+    image: temporalio/auto-setup:1.25.2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=postgres
+    ports:
+      - "7233:7233"
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    environment:
+      - TEMPORAL_HOST=temporal
+      - TEMPORAL_PORT=7233
+      - TASK_QUEUE=multi-agent-queue
+      - JWT_SECRET=dev-secret-change-in-production
+      - TRACE_DIR=/app/traces
+      - SANDBOX_RUNTIME=docker
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./traces:/app/traces
+    depends_on:
+      - temporal
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker/Dockerfile
+    environment:
+      - TEMPORAL_HOST=temporal
+      - TEMPORAL_PORT=7233
+      - TASK_QUEUE=multi-agent-queue
+      - TRACE_DIR=/app/traces
+      - SANDBOX_RUNTIME=docker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./traces:/app/traces
+    depends_on:
+      - temporal
+
+volumes:
+  pgdata:
+    driver: local
